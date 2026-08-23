@@ -47,12 +47,14 @@ public class LeakyBucket implements RateLimiter {
             bucket.currentWaterLevel = Math.max(0, bucket.currentWaterLevel - waterLeaked);
             bucket.lastLeakTimestamp = now;
 
+            long resetTimestamp = (now / 1000) + (long) Math.ceil(bucket.currentWaterLevel / (double) leakagePerSecond);
+
             if (bucket.currentWaterLevel + 1 <= capacity) {
                 bucket.currentWaterLevel++;
-                return RateLimiterResult.allowed(200, "Allowed", null, capacity, capacity - (long) bucket.currentWaterLevel);
+                return RateLimiterResult.allowed(200, "Allowed", null, capacity, capacity - (long) bucket.currentWaterLevel, resetTimestamp);
             } else {
                 long retryAfterSeconds = (long) Math.ceil(1.0 / leakagePerSecond);
-                return RateLimiterResult.rateLimited("Rate limit exceeded", retryAfterSeconds, capacity, capacity - (long) bucket.currentWaterLevel);
+                return RateLimiterResult.rateLimited("Rate limit exceeded", retryAfterSeconds, capacity, capacity - (long) bucket.currentWaterLevel, resetTimestamp);
             }
         }
     }

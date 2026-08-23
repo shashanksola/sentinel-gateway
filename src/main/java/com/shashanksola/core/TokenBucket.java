@@ -50,13 +50,14 @@ public class TokenBucket implements RateLimiter {
                 bucket.lastRefillTimestamp = now;
             }
 
+            long resetTimestamp = (now / 1000) + (long) Math.ceil((capacity - bucket.tokens) / (double) refillRatePerSecond);
+
             if (bucket.tokens >= 1) {
                 bucket.tokens--;
-
-                return RateLimiterResult.allowed(200, "Allowed", null, capacity, bucket.tokens);
+                return RateLimiterResult.allowed(200, "Allowed", null, capacity, bucket.tokens, resetTimestamp);
             } else {
                 long retryAfterSeconds = (long) Math.ceil((1.0 - bucket.tokens) / refillRatePerSecond);
-                return RateLimiterResult.rateLimited("Rate limit exceeded", retryAfterSeconds, capacity, bucket.tokens);
+                return RateLimiterResult.rateLimited("Rate limit exceeded", retryAfterSeconds, capacity, bucket.tokens, resetTimestamp);
             }
         }
     }

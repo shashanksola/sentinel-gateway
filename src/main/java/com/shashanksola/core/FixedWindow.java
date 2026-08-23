@@ -47,13 +47,15 @@ public class FixedWindow implements RateLimiter {
                 window.requestCount = 0;
             }
 
+            long resetTimestamp = (currentWindowId + 1) * windowSizeInSeconds;
+
             if (window.requestCount < capacity) {
                 window.requestCount++;
-                return RateLimiterResult.allowed(200, "Allowed", null, capacity, capacity - window.requestCount);
+                return RateLimiterResult.allowed(200, "Allowed", null, capacity, capacity - window.requestCount, resetTimestamp);
             } else {
                 long windowEndTimestamp = (currentWindowId + 1) * windowSizeInSeconds * 1000;
                 long retryAfterSeconds = (long) Math.ceil((windowEndTimestamp - now) / 1000.0);
-                return RateLimiterResult.rateLimited("Rate limit exceeded", retryAfterSeconds, capacity, 0L);
+                return RateLimiterResult.rateLimited("Rate limit exceeded", retryAfterSeconds, capacity, 0L, resetTimestamp);
             }
         }
     }

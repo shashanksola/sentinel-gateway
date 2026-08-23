@@ -14,9 +14,10 @@ public class RateLimiterResult<T> {
     private final Long retryAfterSeconds;
     private final Long limit;
     private final Long remainingTokens;
+    private final Long resetTimestamp;
         
 
-    private RateLimiterResult(boolean allowed, int status, String message, T data, String errorCode, Long retryAfterSeconds, Long limit, Long remainingTokens) {
+    private RateLimiterResult(boolean allowed, int status, String message, T data, String errorCode, Long retryAfterSeconds, Long limit, Long remainingTokens, Long resetTimestamp) {
         this.allowed = allowed;
         this.status = status;
         this.message = message;
@@ -26,18 +27,19 @@ public class RateLimiterResult<T> {
         this.retryAfterSeconds = retryAfterSeconds;
         this.limit = limit;
         this.remainingTokens = remainingTokens;
+        this.resetTimestamp = resetTimestamp;
     }
 
-    public static <T> RateLimiterResult<T> allowed(int status, String message, T data, Long limit, Long remainingTokens) {
-        return new RateLimiterResult<>(true, status, message, data, null, null, limit, remainingTokens);
+    public static <T> RateLimiterResult<T> allowed(int status, String message, T data, Long limit, Long remainingTokens, Long resetTimestamp) {
+        return new RateLimiterResult<>(true, status, message, data, null, null, limit, remainingTokens, resetTimestamp);
     }
 
-    public static <T> RateLimiterResult<T> error(int status, String errorCode, String message, Long limit, Long remainingTokens) {
-        return new RateLimiterResult<>(false, status, message, null, errorCode, null, limit, remainingTokens);
+    public static <T> RateLimiterResult<T> error(int status, String errorCode, String message, Long limit, Long remainingTokens, Long resetTimestamp) {
+        return new RateLimiterResult<>(false, status, message, null, errorCode, null, limit, remainingTokens, resetTimestamp);
     }
 
-    public static <T> RateLimiterResult<T> rateLimited(String message, long retryAfterSeconds, Long limit, Long remainingTokens) {
-        return new RateLimiterResult<>(false, 429, message, null, "TOO_MANY_REQUESTS", retryAfterSeconds, limit, remainingTokens);
+    public static <T> RateLimiterResult<T> rateLimited(String message, long retryAfterSeconds, Long limit, Long remainingTokens, Long resetTimestamp) {
+        return new RateLimiterResult<>(false, 429, message, null, "TOO_MANY_REQUESTS", retryAfterSeconds, limit, remainingTokens, resetTimestamp);
     }
 
     public boolean isAllowed() { return allowed; }
@@ -49,4 +51,5 @@ public class RateLimiterResult<T> {
     public Long getRetryAfterSeconds() { return retryAfterSeconds; }
     public Long getLimit() { return limit; }
     public Long getRemainingTokens() { return remainingTokens; }
+    public Long getResetTimestamp() { return resetTimestamp; }
 }

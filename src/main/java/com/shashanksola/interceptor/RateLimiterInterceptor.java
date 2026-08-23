@@ -28,6 +28,9 @@ public class RateLimiterInterceptor implements HandlerInterceptor {
 
         response.setHeader("X-RateLimit-Limit", String.valueOf(result.getLimit()));
         response.setHeader("X-RateLimit-Remaining", String.valueOf(Math.max(0, result.getRemainingTokens())));
+        if (result.getResetTimestamp() != null) {
+            response.setHeader("X-RateLimit-Reset", String.valueOf(result.getResetTimestamp()));
+        }
         response.setHeader("X-RateLimit-Algorithm", rateLimiterManager.getActiveAlgorithm().name());
 
         if (result.isAllowed()) {

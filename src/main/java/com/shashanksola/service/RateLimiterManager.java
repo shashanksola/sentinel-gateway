@@ -25,7 +25,7 @@ public class RateLimiterManager {
         RateLimiter limiter = limiters.get(activeAlgorithm);
 
         if (limiter == null) {
-            return RateLimiterResult.error(429, "Selected Rate Limiter Algorithm not Implemented", "Fallback", 0L, 0L);
+            return RateLimiterResult.error(429, "Selected Rate Limiter Algorithm not Implemented", "Fallback", 0L, 0L, (System.currentTimeMillis() / 1000) + 60);
         }
 
         return limiter.allowRequest(clientKey);
