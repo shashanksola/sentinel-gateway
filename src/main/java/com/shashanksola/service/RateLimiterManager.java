@@ -1,5 +1,8 @@
 package com.shashanksola.service;
 
-public interface RateLimiterManager {
+import org.springframework.stereotype.Service;
+
+@Service
+public class RateLimiterManager {
 
 }
