@@ -1,0 +1,12 @@
+{
+  "name": "upstream-service",
+  "version": "1.0.0",
+  "description": "Mock Upstream Microservice for SentinelGateway",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

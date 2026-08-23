@@ -28,6 +28,14 @@ public class RateLimitTelemetryService {
         emitter.onTimeout(() -> emitters.remove(emitter));
         emitter.onError(e -> emitters.remove(emitter));
 
+        try {
+            emitter.send(SseEmitter.event()
+                    .name("connected")
+                    .data("SSE Stream Connected Successfully"));
+        } catch (IOException e) {
+            emitters.remove(emitter);
+        }
+
         return emitter;
     }
 

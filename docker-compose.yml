@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  upstream-service:
+    build:
+      context: ./upstream-service
+    container_name: sentinel-upstream-backend
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+    restart: always
+
