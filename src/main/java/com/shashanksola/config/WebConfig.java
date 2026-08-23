@@ -17,6 +17,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(rateLimiterInterceptor)
-                .addPathPatterns("/api/**", "/health");
+                .addPathPatterns("/api/**", "/hello")
+                .excludePathPatterns("/api/v1/rate-limiter/**"); // Management APIs are excluded from rate limiting!
     }
 }

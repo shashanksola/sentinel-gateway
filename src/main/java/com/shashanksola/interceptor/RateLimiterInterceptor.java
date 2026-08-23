@@ -1,6 +1,8 @@
 package com.shashanksola.interceptor;
 
+import com.shashanksola.model.RateLimitEvent;
 import com.shashanksola.model.RateLimiterResult;
+import com.shashanksola.service.RateLimitTelemetryService;
 import com.shashanksola.service.RateLimiterManager;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,9 +17,11 @@ import java.io.IOException;
 @Component
 public class RateLimiterInterceptor implements HandlerInterceptor {
     private final RateLimiterManager rateLimiterManager;
+    private final RateLimitTelemetryService telemetryService;
 
-    public RateLimiterInterceptor(RateLimiterManager rateLimiterManager) {
+    public RateLimiterInterceptor(RateLimiterManager rateLimiterManager, RateLimitTelemetryService telemetryService) {
         this.rateLimiterManager = rateLimiterManager;
+        this.telemetryService = telemetryService;
     }
 
     @Override
@@ -32,6 +36,19 @@ public class RateLimiterInterceptor implements HandlerInterceptor {
             response.setHeader("X-RateLimit-Reset", String.valueOf(result.getResetTimestamp()));
         }
         response.setHeader("X-RateLimit-Algorithm", rateLimiterManager.getActiveAlgorithm().name());
+
+        // Updating telemetry service for logs
+        telemetryService.publish(new RateLimitEvent(
+                clientKey,
+                rateLimiterManager.getActiveAlgorithm().name(),
+                result.isAllowed(),
+                result.getRemainingTokens(),
+                result.getLimit(),
+                result.getRetryAfterSeconds() != null ? result.getRetryAfterSeconds() : 0L,
+                result.getResetTimestamp(),
+                request.getRequestURI()
+        ));
+
 
         if (result.isAllowed()) {
             return true;
