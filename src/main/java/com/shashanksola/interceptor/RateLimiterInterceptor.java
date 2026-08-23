@@ -1,0 +1,62 @@
+package com.shashanksola.interceptor;
+
+import com.shashanksola.model.RateLimiterResult;
+import com.shashanksola.service.RateLimiterManager;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import java.io.IOException;
+
+@Component
+public class RateLimiterInterceptor implements HandlerInterceptor {
+    private final RateLimiterManager rateLimiterManager;
+
+    public RateLimiterInterceptor(RateLimiterManager rateLimiterManager) {
+        this.rateLimiterManager = rateLimiterManager;
+    }
+
+    @Override
+    public boolean preHandle(@NonNull HttpServletRequest request, HttpServletResponse response, @NonNull Object handler) throws Exception {
+        String clientKey = resolveClientKey(request);
+
+        RateLimiterResult<?> result = rateLimiterManager.allowRequest(clientKey);
+
+        response.setHeader("X-RateLimit-Limit", String.valueOf(result.getLimit()));
+        response.setHeader("X-RateLimit-Remaining", String.valueOf(Math.max(0, result.getRemainingTokens())));
+        response.setHeader("X-RateLimit-Algorithm", rateLimiterManager.getActiveAlgorithm().name());
+
+        if (result.isAllowed()) {
+            return true;
+        }
+
+        handleRateLimitExceeded(response, result);
+        return false;
+    }
+
+    private String resolveClientKey(HttpServletRequest request) {
+        String xForwardedFor = request.getHeader("X-Forwarded-For");
+        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+            return xForwardedFor.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
+    }
+
+    private void handleRateLimitExceeded(HttpServletResponse response, RateLimiterResult<?> result) throws IOException {
+        response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        if (result.getRetryAfterSeconds() != null) {
+            response.setHeader("Retry-After", String.valueOf(result.getRetryAfterSeconds()));
+        }
+        String jsonPayload = String.format(
+                "{\"error\":\"Too Many Requests\",\"algorithm\":\"%s\",\"retryAfterSeconds\":%d}",
+                rateLimiterManager.getActiveAlgorithm().name(),
+                result.getRetryAfterSeconds()
+        );
+        response.getWriter().write(jsonPayload);
+    }
+}

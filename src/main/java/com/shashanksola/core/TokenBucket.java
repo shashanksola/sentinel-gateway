@@ -2,6 +2,7 @@ package com.shashanksola.core;
 
 import com.shashanksola.model.RateLimiterAlgorithm;
 import com.shashanksola.model.RateLimiterResult;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,7 +22,10 @@ public class TokenBucket implements RateLimiter {
     private final long capacity;
     private final long refillRatePerSecond;
     private final ConcurrentHashMap<String, Bucket> buckets = new ConcurrentHashMap<>();
-    public TokenBucket(long capacity, long refillRatePerSecond) {
+    public TokenBucket(
+            @Value("${rate-limiter.capacity}") long capacity,
+            @Value("${rate-limiter.refill-rate}") long refillRatePerSecond
+    ) {
         this.capacity = capacity;
         this.refillRatePerSecond = refillRatePerSecond;
     }

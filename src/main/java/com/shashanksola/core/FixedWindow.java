@@ -3,8 +3,12 @@ package com.shashanksola.core;
 import com.shashanksola.model.RateLimiterAlgorithm;
 import com.shashanksola.model.RateLimiterResult;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import java.util.concurrent.ConcurrentHashMap;
 
+@Component
 public class FixedWindow implements RateLimiter {
     private static class Window {
         long windowId;
@@ -19,7 +23,10 @@ public class FixedWindow implements RateLimiter {
     private final long capacity;
     private final long windowSizeInSeconds;
     private final ConcurrentHashMap<String, Window> windows = new ConcurrentHashMap<>();
-    FixedWindow(long capacity, long windowSizeInSeconds) {
+    FixedWindow(
+            @Value("${rate-limiter.capacity}") long capacity,
+            @Value("${rate-limiter.window-size}") long windowSizeInSeconds
+    ) {
         this.capacity = capacity;
         this.windowSizeInSeconds = windowSizeInSeconds;
     }

@@ -2,6 +2,7 @@ package com.shashanksola.core;
 
 import com.shashanksola.model.RateLimiterAlgorithm;
 import com.shashanksola.model.RateLimiterResult;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,7 +22,10 @@ public class LeakyBucket implements RateLimiter {
     private final Long capacity;
     private final Long leakagePerSecond;
     private final ConcurrentHashMap<String, LeakyBucket.Bucket> buckets = new ConcurrentHashMap<>();
-    LeakyBucket(Long capacity, Long leakagePerSecond) {
+    LeakyBucket(
+            @Value("${rate-limiter.capacity}") Long capacity,
+            @Value("${rate-limiter.refill-rate}") Long leakagePerSecond
+    ) {
         this.capacity = capacity;
         this.leakagePerSecond = leakagePerSecond;
     }
