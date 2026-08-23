@@ -17,4 +17,6 @@ public class GatewayController {
         response.put("status", "Gateway is online");
         return response;
     }
+
+
 }
